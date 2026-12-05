@@ -101,11 +101,14 @@ async def upload_image(
             raise ValueError("Неподдерживаемый формат изображения")
         
     except Exception:
+        captcha_base64 = generate_captcha(request)
+
         return templates.TemplateResponse(
             request=request,
             name="index.html",
             context={
-                "error": "Ошибка: загруженный файл не является изображением!"
+                "error": "Ошибка: загруженный файл не является изображением!",
+                "captcha_image": captcha_base64
             }
         )
 
