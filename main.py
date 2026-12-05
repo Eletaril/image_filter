@@ -18,9 +18,10 @@ import string
 
 app = FastAPI()
 
+import os 
 app.add_middleware(
     SessionMiddleware,
-    secret_key="my_secret_key_12345"
+    secret_key=os.getenv("SECRET_KEY", "development-secret-key")
 )
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
