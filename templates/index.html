@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <title>Обработка изображений</title>
+</head>
+<body>
+    <h1>Обработка изображений</h1>
+
+    {% if error %}
+        <p style="color: red; text-align: center;">
+            {{ error }}
+        </p>
+    {% endif %}
+
+    <p>Загрузите изображение для обработки:</p>
+
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" required>
+        <br><br>
+
+        <label for="filter_strength">Сила фильтрации:</label>
+        <input
+            type="range"
+            id="filter_strength"
+            name="filter_strength"
+            min="1"
+            max="10"
+            value="5"
+        >
+
+        <br><br>
+
+        <h3>Проверка CAPTCHA</h3>
+
+        <p>Введите символы с изображения:</p>
+
+        <img
+            src="data:image/png;base64,{{ captcha_image }}"
+            alt="CAPTCHA"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="captcha"
+            placeholder="Введите код"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Обработать изображение</button>
+    </form>
+
+    {% if result_image %}
+        <h2>Результат обработки</h2>
+
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+
+            <div>
+                <h3>Исходное изображение</h3>
+
+                <img
+                    src="data:{{ original_media_type }};base64,{{ original_image }}"
+                    alt="Исходное изображение"
+                    style="max-width: 500px; width: 100%;"
+                >
+            </div>
+
+            <div>
+                <h3>Обработанное изображение</h3>
+
+                <img
+                    src="data:image/png;base64,{{ result_image }}"
+                    alt="Обработанное изображение"
+                    style="max-width: 500px; width: 100%;"
+                >
+            </div>
+
+        </div>
+
+        <p>Сила фильтрации: {{ filter_strength }}</p>
+
+        <h2>Распределение цветов</h2>
+
+    <img
+        src="data:image/png;base64,{{ graph_image }}"
+        alt="Гистограмма распределения цветов"
+        style="max-width: 800px; width: 100%;"
+    >
+    <h2>Распределение изменений изображения</h2>
+
+    <img
+        src="data:image/png;base64,{{ noise_graph }}"
+        alt="График распределения изменений"
+        style="max-width: 800px; width: 100%;"
+    >
+
+    {% endif %}
+
+</body>
+</html>
