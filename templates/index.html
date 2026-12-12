@@ -32,6 +32,17 @@
 
         <br><br>
 
+        <label for="filter_method">Метод фильтрации:</label>
+
+        <select id="filter_method" name="filter_method">
+            <option value="median">Медианный фильтр</option>
+            <option value="gaussian">Гауссовский фильтр</option>
+            <option value="mean">Усредняющий фильтр</option>
+            <option value="compare">Сравнить все методы</option>
+        </select>
+
+        <br><br>
+
         <h3>Проверка CAPTCHA</h3>
 
         <p>Введите символы с изображения:</p>
@@ -70,34 +81,76 @@
                 >
             </div>
 
-            <div>
-                <h3>Обработанное изображение</h3>
+            {% if not comparison_images %}
+                <div>
+                    <h3>Обработанное изображение</h3>
 
-                <img
-                    src="data:image/png;base64,{{ result_image }}"
-                    alt="Обработанное изображение"
-                    style="max-width: 500px; width: 100%;"
-                >
-            </div>
+                    <img
+                        src="data:image/png;base64,{{ result_image }}"
+                        alt="Обработанное изображение"
+                        style="max-width: 500px; width: 100%;"
+                    >
+                </div>
+            {% endif %}
 
         </div>
 
+
+        {% if comparison_images %}
+            <h2>Сравнение методов фильтрации</h2>
+
+            {% for method_name, method_image in comparison_images.items() %}
+
+                <div>
+                    <h3>{{ method_name }}</h3>
+
+                    <img
+                        src="data:image/png;base64,{{ method_image }}"
+                        alt="{{ method_name }}"
+                        style="max-width: 500px; width: 100%;"
+                    >
+
+                    <h4>Распределение цветов</h4>
+
+                    <img
+                        src="data:image/png;base64,{{ comparison_graphs[method_name].graph }}"
+                        alt="Распределение цветов"
+                        style="max-width: 800px; width: 100%;"
+                    >
+
+                    <h4>Распределение изменений изображения</h4>
+
+                    <img
+                        src="data:image/png;base64,{{ comparison_graphs[method_name].noise_graph }}"
+                        alt="Распределение изменений"
+                        style="max-width: 800px; width: 100%;"
+                    >
+                </div>
+
+                <hr>
+
+            {% endfor %}
+        {% endif %}
+
         <p>Сила фильтрации: {{ filter_strength }}</p>
 
-        <h2>Распределение цветов</h2>
+        {% if not comparison_images %}
+            <h2>Распределение цветов</h2>
 
-    <img
-        src="data:image/png;base64,{{ graph_image }}"
-        alt="Гистограмма распределения цветов"
-        style="max-width: 800px; width: 100%;"
-    >
-    <h2>Распределение изменений изображения</h2>
+            <img
+                src="data:image/png;base64,{{ graph_image }}"
+                alt="Гистограмма распределения цветов"
+                style="max-width: 800px; width: 100%;"
+            >
 
-    <img
-        src="data:image/png;base64,{{ noise_graph }}"
-        alt="График распределения изменений"
-        style="max-width: 800px; width: 100%;"
-    >
+            <h2>Распределение изменений изображения</h2>
+
+            <img
+                src="data:image/png;base64,{{ noise_graph }}"
+                alt="График распределения изменений"
+                style="max-width: 800px; width: 100%;"
+            >
+        {% endif %}
 
     {% endif %}
 
